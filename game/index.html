@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Lentera: Pasar yang Diingat</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: #fff7e6; overflow: hidden;
+    background:
+      radial-gradient(ellipse 900px 420px at 50% -120px, rgba(255,176,66,.35), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 12% 110%, rgba(146,64,14,.45), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 88% 110%, rgba(88,28,135,.40), transparent 60%),
+      linear-gradient(180deg, #1b1035 0%, #2a1450 42%, #3b1d5e 70%, #241038 100%);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto 0; height: 92px; pointer-events: none; z-index: 1;
+    background-image:
+      radial-gradient(circle 5px at 40px 26px, #ffd97a 98%, transparent),
+      radial-gradient(circle 4px at 160px 44px, #ffb84d 98%, transparent),
+      radial-gradient(circle 5px at 290px 24px, #ffe9a8 98%, transparent),
+      radial-gradient(circle 4px at 420px 46px, #ff9d5c 98%, transparent),
+      radial-gradient(circle 5px at 550px 26px, #ffd97a 98%, transparent),
+      radial-gradient(circle 4px at 680px 44px, #ffb84d 98%, transparent),
+      radial-gradient(circle 5px at 810px 24px, #ffe9a8 98%, transparent),
+      radial-gradient(circle 4px at 940px 46px, #ff9d5c 98%, transparent),
+      radial-gradient(circle 5px at 1070px 26px, #ffd97a 98%, transparent),
+      radial-gradient(circle 4px at 1200px 44px, #ffb84d 98%, transparent);
+    filter: drop-shadow(0 0 9px rgba(255,190,80,.95));
+  }
+  #app { position: relative; z-index: 2; width: 1280px; height: 720px; margin: 0 auto; display: flex; flex-direction: column; }
+  #hud { height: 58px; flex: 0 0 58px; display: flex; align-items: center; gap: 12px; padding: 6px 16px;
+    background: linear-gradient(180deg, rgba(20,8,40,.88), rgba(20,8,40,.72)); border-bottom: 2px solid rgba(255,190,80,.45); }
+  #hud .brand { font-family: Georgia, serif; font-size: 19px; font-weight: bold; color: #ffd97a; white-space: nowrap; }
+  .stat { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.16); padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+  .stat.bad { color: #ffb4a2; border-color: rgba(255,120,90,.5); }
+  .stat.good { color: #b7f0c0; border-color: rgba(110,230,150,.45); }
+  #hpwrap { width: 185px; }
+  #hpbar { height: 12px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; }
+  #hpfill { height: 100%; background: linear-gradient(90deg, #e23b3b, #ff8a5c); transition: width .35s; }
+  #hptxt { font-size: 12.5px; text-align: center; margin-top: 2px; font-weight: 700; }
+  #relics { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .relic { width: 34px; height: 34px; display: grid; place-items: center; font-size: 19px;
+    background: radial-gradient(circle at 35% 30%, #6d4bb0, #3a2166); border: 2px solid #c9a227; border-radius: 10px; }
+  .relic.empty { opacity: .28; border-style: dashed; }
+  #screen { flex: 1; position: relative; overflow: hidden; }
+  .hidden { display: none !important; }
+  button { font-family: inherit; cursor: pointer; }
+  .bigbtn { font-size: 21px; font-weight: 800; letter-spacing: .6px; color: #3a1c00;
+    background: linear-gradient(180deg, #ffe29a, #ffb84d); border: 3px solid #8a5a12;
+    padding: 13px 38px; border-radius: 999px; box-shadow: 0 6px 0 #8a5a12, 0 12px 26px rgba(0,0,0,.45); }
+  .bigbtn:hover { filter: brightness(1.07); }
+  .bigbtn:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a5a12; }
+  #title { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 20px 60px; }
+  #title .lanterns { font-size: 44px; letter-spacing: 18px; filter: drop-shadow(0 0 14px rgba(255,190,80,.9)); }
+  #title h1 { font-family: Georgia, serif; font-size: 64px; line-height: 1.04; color: #ffe9a8; text-shadow: 0 4px 0 #8a5a12, 0 10px 34px rgba(0,0,0,.65); }
+  #title h2 { font-family: Georgia, serif; font-size: 27px; font-weight: normal; font-style: italic; color: #ffd0a0; }
+  #title .premise { max-width: 860px; font-size: 18.5px; line-height: 1.45; color: #fff3da;
+    background: rgba(20,8,40,.55); border: 1px solid rgba(255,190,80,.4); border-radius: 16px; padding: 13px 22px; }
+  #title .counts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  #title .counts span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); padding: 6px 14px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+  #title .how { font-size: 14.5px; color: #e8d9ff; }
+  #journal { width: 248px; flex: 0 0 248px; height: 100%; padding: 12px 13px; color: #3d2a10;
+    background: linear-gradient(180deg, #fff6dd, #f7e3b2); border-left: 3px solid #c9a227;
+    box-shadow: -8px 0 24px rgba(0,0,0,.35); overflow: hidden; display: flex; flex-direction: column; }
+  #journal h3 { font-family: Georgia, serif; font-size: 19px; border-bottom: 2px dashed #b98a2e; padding-bottom: 6px; }
+  #journal .sub { font-size: 12.5px; color: #7a5a20; margin: 5px 0 8px; }
+  #jlist { flex: 1; overflow: hidden; display: flex; flex-direction: column; gap: 7px; }
+  .jentry { font-size: 13.5px; line-height: 1.32; background: rgba(255,255,255,.55); border-left: 4px solid #c9a227; border-radius: 6px; padding: 6px 8px; }
+  .jentry.bantu { border-left-color: #2e9e57; }
+  .jentry.rugi { border-left-color: #d64541; }
+  #journal .foot { font-size: 12.5px; font-weight: 700; color: #7a5a20; border-top: 2px dashed #b98a2e; padding-top: 7px; }
+  #combat { height: 100%; display: flex; }
+  #arena { flex: 1; display: flex; flex-direction: column; position: relative; }
+  #enemy-zone { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 8px; position: relative; }
+  #intent { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #2a1450;
+    background: linear-gradient(180deg, #fff6dd, #ffd97a); border: 2.5px solid #8a5a12; border-radius: 999px; padding: 6px 16px;
+    box-shadow: 0 5px 16px rgba(0,0,0,.4); z-index: 3; }
+  #intent small { font-weight: 600; font-size: 13px; color: #6b4a10; }
+  #stall { margin-top: 6px; width: 330px; height: 222px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    background: linear-gradient(180deg, rgba(255,184,77,.20), rgba(58,33,102,.55) 72%);
+    border: 3px solid rgba(255,190,80,.65); border-radius: 165px 165px 18px 18px; overflow: hidden; }
+  #stall::before { content: "🏮        🏮        🏮"; position: absolute; top: 8px; font-size: 24px; letter-spacing: 6px; }
+  #enemy-face { font-size: 92px; line-height: 1.05; filter: drop-shadow(0 10px 14px rgba(0,0,0,.55)); transition: transform .18s; }
+  #enemy-face.hit { transform: translateX(9px) rotate(3deg) scale(.96); }
+  #enemy-name { font-family: Georgia, serif; font-size: 23px; font-weight: bold; color: #ffe9a8; text-shadow: 0 2px 8px #000; padding-bottom: 4px; }
+  #enemy-hp { width: 360px; margin-top: 8px; }
+  #enemy-hp .bar { height: 17px; background: rgba(0,0,0,.6); border: 1.5px solid rgba(255,255,255,.4); border-radius: 999px; overflow: hidden; }
+  #enemy-hp .fill { height: 100%; background: linear-gradient(90deg, #c62828, #ff7043); transition: width .35s; }
+  #enemy-hp .txt { text-align: center; font-weight: 800; font-size: 14.5px; margin-top: 3px; text-shadow: 0 1px 5px #000; }
+  #enemy-badges { display: flex; gap: 7px; margin-top: 5px; min-height: 26px; }
+  .badge { font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(20,8,40,.75); border: 1.5px solid rgba(255,255,255,.35); }
+  #combat-log { position: absolute; left: 14px; top: 12px; width: 262px; display: flex; flex-direction: column; gap: 5px; }
+  #combat-log div { font-size: 13.5px; font-weight: 600; background: rgba(20,8,40,.62); border-left: 4px solid #ffb84d; border-radius: 6px; padding: 5px 9px; }
+  #player-row { display: flex; align-items: flex-end; gap: 10px; padding: 0 14px 10px; position: relative; }
+  #energy { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffb84d 58%, #e07b1f); border: 4px solid #8a5a12; color: #3a1c00;
+    box-shadow: 0 0 26px rgba(255,184,77,.75); font-weight: 900; }
+  #energy .num { font-size: 27px; line-height: 1; }
+  #energy .lbl { font-size: 10.5px; letter-spacing: 1.2px; }
+  .pile { width: 62px; flex: 0 0 62px; text-align: center; }
+  .pile .stack { height: 84px; border-radius: 10px; display: grid; place-items: center; font-size: 32px;
+    background: linear-gradient(150deg, #4a2a86, #2a1450); border: 2.5px solid #c9a227; box-shadow: 4px 4px 0 rgba(0,0,0,.4); }
+  .pile .cnt { margin-top: 4px; font-size: 13px; font-weight: 800; }
+  .pile button { background: none; border: none; color: inherit; width: 100%; padding: 0; }
+  #hand { flex: 1; display: flex; justify-content: center; align-items: flex-end; gap: 8px; min-height: 182px; }
+  #hand .card { width: 118px; height: 174px; flex: 0 0 118px; }
+  #hand .card .icon { font-size: 37px; margin-top: 3px; }
+  #hand .card .name { font-size: 14px; min-height: 30px; }
+  #hand .card .text { font-size: 11.8px; line-height: 1.24; margin-top: 3px; }
+  #hand .card .mem { font-size: 10.5px; padding: 1px 6px; }
+  #endturn { flex: 0 0 106px; font-size: 17px; font-weight: 900; color: #fff7e6; padding: 16px 8px; border-radius: 16px;
+    background: linear-gradient(180deg, #2e9e57, #1d6b3a); border: 3px solid #b7f0c0; box-shadow: 0 6px 0 #124a27; }
+  #endturn:hover { filter: brightness(1.1); }
+  #blockbadge { position: absolute; left: 88px; bottom: 198px; font-size: 16px; z-index: 4; }
+  .card { width: 136px; height: 192px; flex: 0 0 136px; border-radius: 14px; position: relative; padding: 10px 10px 8px;
+    display: flex; flex-direction: column; text-align: center; color: #fff;
+    border: 3px solid rgba(255,255,255,.75); box-shadow: 0 10px 22px rgba(0,0,0,.5);
+    transition: transform .14s, filter .14s; cursor: pointer; user-select: none; }
+  .card:hover { transform: translateY(-16px) scale(1.045); z-index: 5; }
+  .card.serang { background: linear-gradient(165deg, #b33a2b, #6e1a12 78%); }
+  .card.bertahan { background: linear-gradient(165deg, #1f7a8c, #0f4258 78%); }
+  .card.trik { background: linear-gradient(165deg, #7b3fa0, #3d1a63 78%); }
+  .card.disabled { filter: grayscale(.75) brightness(.62); cursor: not-allowed; }
+  .card .cost { position: absolute; top: -11px; left: -11px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #ffe9a8, #ffb84d 60%, #e07b1f); border: 3px solid #8a5a12;
+    color: #3a1c00; font-size: 19px; font-weight: 900; z-index: 2; }
+  .card .gem { position: absolute; top: 7px; right: 9px; font-size: 14px; }
+  .card .icon { font-size: 47px; line-height: 1.12; margin-top: 8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+  .card .name { font-family: Georgia, serif; font-weight: bold; font-size: 15.5px; line-height: 1.12; min-height: 35px; display: flex; align-items: center; justify-content: center; }
+  .card .type { font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; opacity: .85; font-weight: 800; }
+  .card .text { font-size: 12.8px; line-height: 1.3; margin-top: 5px; flex: 1; }
+  .card .mem { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 7px; align-self: center; }
+  .card .mem.bantu { background: rgba(46,158,87,.85); }
+  .card .mem.rugi { background: rgba(214,69,65,.9); }
+  .card .key { position: absolute; bottom: 5px; right: 8px; font-size: 10.5px; opacity: .75; font-weight: 700; }
+  #mapwrap { height: 100%; display: flex; }
+  #maparea { flex: 1; position: relative; padding: 14px 22px; }
+  #maparea h2 { font-family: Georgia, serif; font-size: 29px; color: #ffe9a8; text-shadow: 0 3px 10px #000; }
+  #maparea .hint { font-size: 15.5px; color: #f3e4ff; margin: 3px 0 6px; }
+  #map { position: relative; width: 940px; height: 468px; margin: 2px auto 0; background: rgba(20,8,40,.42); border: 2px solid rgba(255,190,80,.4); border-radius: 20px; }
+  #map svg { position: absolute; inset: 0; }
+  .node { position: absolute; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #5b3a9e, #2e1a5c); border: 3px solid #c9a227; color: #fff7e6;
+    font-size: 27px; box-shadow: 0 8px 18px rgba(0,0,0,.5); }
+  .node small { font-size: 10px; font-weight: 800; letter-spacing: .4px; }
+  .node.boss { width: 96px; height: 96px; margin: -48px 0 0 -48px; font-size: 40px; border-color: #ff7043; background: radial-gradient(circle at 35% 30%, #8c2b1d, #4a0f08); }
+  .node.avail { animation: pulse 1.15s infinite alternate; cursor: pointer; }
+  .node.avail:hover { filter: brightness(1.3); }
+  .node.done { opacity: .38; filter: grayscale(.8); }
+  .node.here { outline: 4px solid #7be495; outline-offset: 3px; }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,217,122,.75); } to { box-shadow: 0 0 0 15px rgba(255,217,122,0); } }
+  .panelwrap { height: 100%; display: flex; }
+  .panel { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 15px; padding: 18px 30px; text-align: center; }
+  .panel h2 { font-family: Georgia, serif; font-size: 38px; color: #ffe9a8; text-shadow: 0 3px 12px #000; }
+  .panel p { font-size: 17px; line-height: 1.45; max-width: 780px; color: #fff3da; }
+  .choices { display: flex; gap: 16px; justify-content: center; align-items: stretch; }
+  .choice { width: 252px; padding: 17px 16px; border-radius: 18px; text-align: center; color: #fff7e6;
+    background: linear-gradient(180deg, rgba(91,58,158,.92), rgba(42,20,80,.95)); border: 2.5px solid #c9a227;
+    font-size: 15.5px; line-height: 1.4; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+  .choice:hover { filter: brightness(1.16); transform: translateY(-3px); }
+  .choice .big { font-size: 42px; display: block; margin-bottom: 7px; }
+  .choice b { font-size: 17.5px; }
+  .shoprow { display: flex; gap: 14px; justify-content: center; }
+  .shopitem { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .price { font-weight: 900; font-size: 16px; background: rgba(20,8,40,.75); border: 1.5px solid #ffd97a; color: #ffd97a; padding: 4px 14px; border-radius: 999px; }
+  .price s { color: #ffb4a2; font-weight: 600; }
+  .sold { opacity: .35; filter: grayscale(.9); pointer-events: none; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .stats div { background: rgba(20,8,40,.65); border: 1.5px solid rgba(255,190,80,.55); border-radius: 14px; padding: 11px 18px; font-size: 15px; }
+  .stats b { display: block; font-size: 25px; color: #ffd97a; }
+  #deckmodal { position: fixed; inset: 0; z-index: 50; background: rgba(10,4,24,.88); display: flex; flex-direction: column; align-items: center; padding: 24px; }
+  #deckmodal h2 { font-family: Georgia, serif; font-size: 30px; color: #ffe9a8; margin-bottom: 12px; }
+  #deckgrid { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 1180px; overflow-y: auto; padding: 14px 6px; }
+  #toast { position: fixed; left: 50%; top: 76px; transform: translateX(-50%); z-index: 60; pointer-events: none;
+    font-size: 19px; font-weight: 900; color: #3a1c00; background: linear-gradient(180deg, #ffe9a8, #ffb84d);
+    border: 2.5px solid #8a5a12; border-radius: 999px; padding: 9px 26px; opacity: 0; transition: opacity .25s;
+    box-shadow: 0 10px 28px rgba(0,0,0,.5); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="app"><div id="hud"></div><div id="screen"></div></div>
+<div id="toast"></div>
+<script>
+"use strict";
+/* KARTU LENTERA: PASAR YANG DIINGAT — roguelike deckbuilder pasar malam.
+   Premis: setiap kartu yang kamu mainkan diingat pasar. Pedagang yang kamu
+   bantu akan membalas; yang kamu rugikan akan menagih. 36 kartu, 12 ruangan
+   bercabang, Jurnal Pasar, 8 relik, 6 musuh + bos Tengkulak Terakhir.
+   Pasar tutup setelah 12 ruangan: selesaikan sebelum lentera padam. */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let rng = mulberry32(20261212);
+function ri(n){ return Math.floor(rng()*n); }
+function pick(arr){ return arr[ri(arr.length)]; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=ri(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function clamp(v,lo,hi){ return Math.max(lo,Math.min(hi,v)); }
+
+/* 36 kartu: serang / bertahan / trik pasar.
+   mem: "bantu" = pasar mengingat kebaikanmu (jasa+), "rugi" = utang+. */
+const CARDS = [
+ {id:"pukulan",    name:"Pukulan Lentera",   cost:1,type:"serang",  icon:"🏮",rar:"biasa",dmg:6,  text:"Serang 6."},
+ {id:"keranjang",  name:"Ayunan Keranjang",  cost:1,type:"serang",  icon:"🧺",rar:"biasa",dmg:8,  text:"Serang 8."},
+ {id:"sate",       name:"Tusuk Sate",        cost:0,type:"serang",  icon:"🍢",rar:"biasa",dmg:3,  text:"Serang 3."},
+ {id:"lemparkoin", name:"Lempar Koin",       cost:1,type:"serang",  icon:"🪙",rar:"biasa",dmg:5,gold:2, text:"Serang 5. Dapat 2 koin."},
+ {id:"tiku",       name:"Gebuk Tikar",       cost:2,type:"serang",  icon:"🛖",rar:"biasa",dmg:13, text:"Serang 13."},
+ {id:"fajar",      name:"Serangan Fajar",    cost:1,type:"serang",  icon:"🌅",rar:"langka",dmg:7,bonusJasa:4, text:"Serang 7. Jika jasa ≥ 3, serang +4."},
+ {id:"bertubi",    name:"Pukulan Bertubi",   cost:2,type:"serang",  icon:"👊",rar:"langka",dmg:5,hits:2, text:"Serang 5, dua kali."},
+ {id:"bara",       name:"Bara Arang",        cost:1,type:"serang",  icon:"🔥",rar:"biasa",dmg:9,self:2, text:"Serang 9. Kamu kena 2."},
+ {id:"gerobak",    name:"Tendangan Gerobak", cost:2,type:"serang",  icon:"🛒",rar:"langka",dmg:11,weak:1, text:"Serang 11. Musuh Lemah 1 giliran."},
+ {id:"pisau",      name:"Pisau Dapur Pasar", cost:1,type:"serang",  icon:"🔪",rar:"biasa",dmg:6,vuln:1, text:"Serang 6. Musuh Rentan 1 giliran."},
+ {id:"hujankoin",  name:"Hujan Koin",        cost:3,type:"serang",  icon:"🌧️",rar:"epik",dmg:16,gold:5,mem:"rugi", text:"Serang 16. Dapat 5 koin. Utang +1."},
+ {id:"penutup",    name:"Pukulan Penutup",   cost:2,type:"serang",  icon:"💥",rar:"langka",dmg:10,finisher:7, text:"Serang 10. Jika HP musuh < 50%, +7."},
+ {id:"sikut",      name:"Sikut Kilat",       cost:0,type:"serang",  icon:"⚡",rar:"biasa",dmg:2,draw:1, text:"Serang 2. Ambil 1 kartu."},
+ {id:"amarah",     name:"Amarah Pedagang",   cost:2,type:"serang",  icon:"😤",rar:"langka",dmg:15,mem:"rugi", text:"Serang 15. Utang +1."},
+ {id:"anyaman",    name:"Perisai Anyaman",   cost:1,type:"bertahan",icon:"🛡️",rar:"biasa",block:5, text:"Bertahan 5."},
+ {id:"panci",      name:"Tutup Panci",       cost:0,type:"bertahan",icon:"🍳",rar:"biasa",block:3, text:"Bertahan 3."},
+ {id:"dinding",    name:"Dinding Gerobak",   cost:2,type:"bertahan",icon:"🧱",rar:"biasa",block:12, text:"Bertahan 12."},
+ {id:"warung",     name:"Berlindung di Warung",cost:1,type:"bertahan",icon:"🍜",rar:"biasa",block:6,heal:2,mem:"bantu", text:"Bertahan 6. Pulih 2 HP. Jasa +1."},
+ {id:"payung",     name:"Payung Pasar",      cost:1,type:"bertahan",icon:"☂️",rar:"biasa",block:7, text:"Bertahan 7."},
+ {id:"karung",     name:"Benteng Karung Beras",cost:3,type:"bertahan",icon:"🍚",rar:"epik",block:19, text:"Bertahan 19."},
+ {id:"mundur",     name:"Langkah Mundur",    cost:1,type:"bertahan",icon:"👣",rar:"biasa",block:4,draw:1, text:"Bertahan 4. Ambil 1 kartu."},
+ {id:"tameng",     name:"Tameng Lentera",    cost:2,type:"bertahan",icon:"🪔",rar:"langka",block:9,draw:1, text:"Bertahan 9. Ambil 1 kartu."},
+ {id:"badak",      name:"Kulit Badak",       cost:2,type:"bertahan",icon:"🦏",rar:"langka",block:8,weak:1, text:"Bertahan 8. Musuh Lemah 1 giliran."},
+ {id:"doaibu",     name:"Doa Ibu",           cost:1,type:"bertahan",icon:"🤲",rar:"langka",block:5,heal:4,mem:"bantu", text:"Bertahan 5. Pulih 4 HP. Jasa +1."},
+ {id:"sapa",       name:"Sapa Pedagang",     cost:0,type:"trik",    icon:"👋",rar:"biasa",draw:1,mem:"bantu", text:"Ambil 1 kartu. Jasa +1."},
+ {id:"tawar",      name:"Tawar Keras",       cost:1,type:"trik",    icon:"🗣️",rar:"biasa",dmg:4,gold:3,mem:"rugi", text:"Serang 4. Dapat 3 koin. Utang +1."},
+ {id:"janji",      name:"Janji Manis",       cost:0,type:"trik",    icon:"🍯",rar:"biasa",gold:6,utang:2,mem:"rugi", text:"Dapat 6 koin. Utang +2."},
+ {id:"bayar",      name:"Bayar Utang",       cost:1,type:"trik",    icon:"🧾",rar:"biasa",utang:-2,heal:2, text:"Utang −2. Pulih 2 HP."},
+ {id:"kopi",       name:"Traktir Kopi",      cost:1,type:"trik",    icon:"☕",rar:"biasa",heal:3,jasa:2,gold:-3,mem:"bantu", text:"Bayar 3 koin. Pulih 3 HP. Jasa +2."},
+ {id:"buku",       name:"Catat di Buku",     cost:0,type:"trik",    icon:"📖",rar:"langka",draw:2,exhaust:true, text:"Ambil 2 kartu. Habis pakai."},
+ {id:"minyak",     name:"Minyak Lentera",    cost:0,type:"trik",    icon:"🫗",rar:"langka",nrg:1,exhaust:true, text:"Energi +1. Habis pakai."},
+ {id:"timbangan",  name:"Tipu Timbangan",    cost:1,type:"trik",    icon:"⚖️",rar:"langka",gold:8,draw:1,mem:"rugi", text:"Dapat 8 koin. Ambil 1 kartu. Utang +1."},
+ {id:"sedekah",    name:"Sedekah Subuh",     cost:1,type:"trik",    icon:"🌙",rar:"langka",jasa:3,heal:3,gold:-3,mem:"bantu", text:"Bayar 3 koin. Jasa +3. Pulih 3 HP."},
+ {id:"gosip",      name:"Gosip Pasar",       cost:1,type:"trik",    icon:"🤫",rar:"biasa",weak:2,vuln:1, text:"Musuh Lemah 2, Rentan 1 giliran."},
+ {id:"kunci",      name:"Kunci Gudang",      cost:2,type:"trik",    icon:"🗝️",rar:"epik",draw:3, text:"Ambil 3 kartu."},
+ {id:"terakhir",   name:"Lentera Terakhir",  cost:3,type:"trik",    icon:"🌟",rar:"epik",dmg:20,heal:6,exhaust:true, text:"Serang 20. Pulih 6 HP. Habis pakai."}
+];
+const CARD_BY_ID = {}; CARDS.forEach(c=>CARD_BY_ID[c.id]=c);
+const STARTER = ["pukulan","pukulan","pukulan","pukulan","anyaman","anyaman","anyaman","sapa","tawar","sate"];
+const PEDAGANG = ["Bu Sari penjual jamu","Pak Dullah tukang sate","Mbak Wati penjual kain","Haji Rojak penjual kurma","Nenek Ijah penjual bunga","Bang Udin tukang kopi","Bu Lastri penjual beras","Pak Karim tukang kunci"];
+
+/* 6 musuh + bos. Intent bergiliran dan SELALU kelihatan di atas kepala:
+   serang / bertahan / tagih utang / curi / bunga / menguat. */
+const ENEMIES = [
+ {id:"pencopet", name:"Pencopet Pasar",   face:"🦝", hp:26, gold:14, moves:[["serang",5],["curi",4],["serang",7],["serang",6]]},
+ {id:"penagih",  name:"Penagih Utang",    face:"🦉", hp:34, gold:18, moves:[["serang",6],["tagih",0],["bertahan",8],["serang",8]]},
+ {id:"preman",   name:"Preman Gang",      face:"🐗", hp:42, gold:20, moves:[["serang",9],["kuat",2],["serang",7],["serang",11]]},
+ {id:"licik",    name:"Pedagang Licik",   face:"🦊", hp:30, gold:22, moves:[["serang",5],["curi",6],["bertahan",10],["bunga",1]]},
+ {id:"satpam",   name:"Satpam Pasar",     face:"🦬", hp:48, gold:24, moves:[["bertahan",12],["serang",8],["serang",11],["bertahan",8]]},
+ {id:"rentenir", name:"Rentenir Kecil",   face:"🦇", hp:36, gold:26, moves:[["bunga",2],["serang",7],["tagih",0],["serang",9]]}
+];
+const BOSS = {id:"tengkulak", name:"Tengkulak Terakhir", face:"👹", hp:98, gold:60,
+  moves:[["serang",12],["tagih",4],["bertahan",15],["serang",9],["bunga",2],["serang",14]]};
+const RELICS = [
+ {id:"minyakrelic", icon:"🪔", name:"Lentera Minyak",    text:"Giliran pertama tiap tempur: energi +1."},
+ {id:"koinrelic",   icon:"🍀", name:"Koin Keberuntungan",text:"Menang tempur: +5 koin."},
+ {id:"bukurelic",   icon:"📓", name:"Buku Catatan Kecil",text:"Giliran pertama tiap tempur: ambil +1 kartu."},
+ {id:"sandal",      icon:"🩴", name:"Sandal Jepit Ajaib",text:"Awal tempur: bertahan 4."},
+ {id:"kantong",     icon:"👝", name:"Kantong Ajaib",     text:"Harga toko −20%."},
+ {id:"jimat",       icon:"🧿", name:"Jimat Pasar",       text:"Menang tempur: pulih 3 HP."},
+ {id:"timbanganrelic",icon:"⚖️",name:"Timbangan Adil",  text:"Menang tempur: jasa +1."},
+ {id:"gantung",     icon:"🏮", name:"Lentera Gantung",   text:"Semua serangan +1 kerusakan."}
+];
+const NODE_INFO = {
+  lawan:    {icon:"⚔️", label:"Lawan"},
+  elite:    {icon:"💀", label:"Elite"},
+  toko:     {icon:"🏪", label:"Toko"},
+  istirahat:{icon:"🛌", label:"Istirahat"},
+  kejadian: {icon:"❓", label:"Kejadian"},
+  bos:      {icon:"👹", label:"BOS"}
+};
+const EVENTS = [
+ {title:"Gerobak Terguling", icon:"🛒",
+  text:"Gerobak {p} terguling, dagangannya berserakan di gang pasar. Lentera-lentera bergoyang menunggu keputusanmu.",
+  a:{label:"Bantu bereskan", desc:"Jasa +2, pulih 4 HP. Pasar mengingat.", fx:{jasa:2,heal:4,mem:"bantu"}},
+  b:{label:"Ambil yang jatuh", desc:"Dapat 14 koin. Utang +1. Pasar juga mengingat.", fx:{gold:14,utang:1,mem:"rugi"}}},
+ {title:"Anak Kecil Menangis", icon:"🧒",
+  text:"Seorang anak kehilangan uang belanja di dekat lapak {p}. Ia menatapmu sambil terisak.",
+  a:{label:"Ganti uangnya", desc:"Bayar 8 koin. Jasa +3.", fx:{gold:-8,jasa:3,mem:"bantu"}},
+  b:{label:"Lewat saja", desc:"Tidak terjadi apa-apa. Pasar diam, tapi mencatat.", fx:{mem:"rugi",utang:1}}},
+ {title:"Tawaran Gelap", icon:"🌑",
+  text:"Di gang belakang, seseorang menawarkan kartu langka tanpa nama. Harganya murah. Terlalu murah.",
+  a:{label:"Beli diam-diam", desc:"Bayar 10 koin, dapat kartu langka. Utang +2.", fx:{gold:-10,utang:2,card:"langka",mem:"rugi"}},
+  b:{label:"Tolak dengan sopan", desc:"Jasa +1. {p} mengangguk hormat.", fx:{jasa:1,mem:"bantu"}}},
+ {title:"Sumur Tua Pasar", icon:"🕳️",
+  text:"Sumur tua di tengah pasar konon mengabulkan keinginan pedagang yang jujur. Airnya berkilau kena lentera.",
+  a:{label:"Lempar koin & berdoa", desc:"Bayar 5 koin. Pulih 10 HP.", fx:{gold:-5,heal:10,mem:"bantu"}},
+  b:{label:"Minum sepuasnya", desc:"Pulih 5 HP. Gratis, tapi tidak berkah.", fx:{heal:5}}}
+];
+
+/* ---------------- keadaan permainan ---------------- */
+let G = null;
+function newGame(seed){
+  rng = mulberry32(seed == null ? (Date.now() % 2147483647) : seed);
+  G = {
+    screen:"title", hp:60, maxhp:60, gold:30, utang:0, jasa:0,
+    deck: STARTER.slice(), relics:[], journal:[], log:[],
+    map:null, pos:-1, roomsDone:0, cardsPlayed:0, kills:0,
+    hand:[], drawPile:[], discard:[], energy:3, maxEnergy:3, block:0,
+    enemy:null, turn:1, weak:0, vuln:0, reward:null, shop:null, event:null,
+    muted:false, over:false, won:false
+  };
+  G.map = makeMap();
+  journal("🏮 Lentera dinyalakan. Pasar malam membuka gerbangnya — 12 ruangan sebelum tutup.", null);
+  return G;
+}
+function journal(text, mem){
+  G.journal.push({text:text, mem:mem||null});
+  if (G.journal.length > 60) G.journal.shift();
+}
+function clog(text){ G.log.unshift(text); G.log = G.log.slice(0,4); }
+function hasRelic(id){ return G.relics.indexOf(id) >= 0; }
+
+/* Peta 12 simpul bercabang: 6 kolom (2-3-3-2-1-1), bos di ujung. */
+function makeMap(){
+  const cols = [2,3,3,2,1,1];
+  const typesByCol = [
+    ["lawan","lawan"],
+    ["lawan","kejadian","lawan"],
+    ["toko","lawan","istirahat"],
+    ["elite","lawan"],
+    ["istirahat"],
+    ["bos"]
+  ];
+  const nodes = []; let id = 0;
+  cols.forEach(function(count, col){
+    const types = shuffle(typesByCol[col].slice());
+    for (let i=0;i<count;i++){
+      nodes.push({id:id++, col:col, row:i, count:count, type:types[i], next:[], done:false});
+    }
+  });
+  // sambungkan tiap simpul ke 1-2 simpul kolom berikutnya; pastikan semua terjangkau
+  const byCol = cols.map(function(_,c){ return nodes.filter(n=>n.col===c); });
+  for (let c=0;c<cols.length-1;c++){
+    byCol[c].forEach(function(n){
+      const targets = byCol[c+1].slice();
+      shuffle(targets);
+      const k = Math.min(targets.length, 1 + (rng()<0.65?1:0));
+      n.next = targets.slice(0,k).map(t=>t.id).sort();
+    });
+    byCol[c+1].forEach(function(t){
+      if (!byCol[c].some(n=>n.next.indexOf(t.id)>=0)){
+        const from = byCol[c][ri(byCol[c].length)];
+        from.next.push(t.id); from.next.sort();
+      }
+    });
+  }
+  return nodes;
+}
+function availableNodes(){
+  if (G.pos < 0) return G.map.filter(n=>n.col===0).map(n=>n.id);
+  return G.map[G.pos].next.slice();
+}
+function priceFor(base){
+  let p = base;
+  // pasar mengingat: jasa membuat harga turun, utang membuat harga naik
+  p = Math.round(p * (1 - Math.min(0.30, G.jasa*0.03) + Math.min(0.40, G.utang*0.05)));
+  if (hasRelic("kantong")) p = Math.round(p*0.8);
+  return Math.max(1,p);
+}
+function cardPrice(card){
+  const base = card.rar==="epik" ? 85 : card.rar==="langka" ? 55 : 32;
+  return priceFor(base);
+}
+function rewardChoices(n){
+  const out = [];
+  const pool = CARDS.filter(c=>STARTER.indexOf(c.id)<0 || c.rar!=="biasa");
+  let guard = 0;
+  while (out.length < n && guard++ < 200){
+    const roll = rng();
+    const want = roll < 0.10 + Math.min(0.12, G.jasa*0.015) ? "epik" : roll < 0.48 ? "langka" : "biasa";
+    const cand = pool.filter(c=>c.rar===want && out.indexOf(c.id)<0);
+    if (cand.length) out.push(pick(cand).id);
+  }
+  return out;
+}
+function gainRelic(){
+  const left = RELICS.filter(r=>!hasRelic(r.id));
+  if (!left.length) return null;
+  const r = pick(left); G.relics.push(r.id);
+  journal("🎁 Relik didapat: "+r.name+" — "+r.text, "bantu");
+  return r;
+}
+
+/* ---------------- tempur ---------------- */
+function startCombat(kind){
+  let base;
+  if (kind === "bos") base = BOSS;
+  else base = pick(ENEMIES);
+  const scale = kind==="elite" ? 1.45 : 1;
+  const hp = Math.round(base.hp * scale) + (kind==="lawan" ? G.roomsDone*2 : 0);
+  G.enemy = { id:base.id, name:base.name + (kind==="elite"?" (Elite)":""), face:base.face,
+    hp:hp, maxhp:hp, block:0, atkBonus: kind==="elite"?2:0, moveIdx: ri(base.moves.length),
+    moves:base.moves, gold: base.gold + (kind==="elite"?18:0), kind:kind };
+  G.drawPile = shuffle(G.deck.slice());
+  G.hand = []; G.discard = []; G.block = hasRelic("sandal") ? 4 : 0;
+  G.turn = 1; G.weak = 0; G.vuln = 0; G.log = [];
+  G.energy = G.maxEnergy + (hasRelic("minyakrelic") ? 1 : 0);
+  drawCards(5 + (hasRelic("bukurelic") ? 1 : 0));
+  G.screen = "combat";
+  clog("⚔️ "+G.enemy.name+" menghadang di gang pasar!");
+  if (G.utang >= 3) clog("🧾 Utangmu "+G.utang+" — penagih makin berani.");
+  return G.enemy;
+}
+function drawCards(n){
+  for (let i=0;i<n;i++){
+    if (!G.drawPile.length){
+      if (!G.discard.length) break;
+      G.drawPile = shuffle(G.discard); G.discard = [];
+      clog("🔀 Tumpukan buang dikocok ulang jadi deck.");
+    }
+    if (G.hand.length < 10) G.hand.push(G.drawPile.pop());
+  }
+}
+function intentOf(){
+  const e = G.enemy; if (!e) return null;
+  const mv = e.moves[e.moveIdx % e.moves.length];
+  const kind = mv[0]; let val = mv[1];
+  if (kind === "serang") val = Math.max(1, val + e.atkBonus - (G.weak>0?3:0));
+  if (kind === "tagih") val = 4 + G.utang*2 + val;
+  const label = {serang:"⚔️ Menyerang "+val, bertahan:"🛡️ Bertahan "+val, tagih:"🧾 Menagih utang: "+val+" kerusakan",
+    curi:"🪙 Mencuri "+val+" koin", bunga:"📈 Bunga utang +"+val, kuat:"💪 Menguat +"+val+" serangan"}[kind];
+  return {kind:kind, val:val, label:label};
+}
+function damageEnemy(amount){
+  const e = G.enemy; if (!e || amount<=0) return 0;
+  let dmg = amount + (hasRelic("gantung") ? 1 : 0);
+  if (G.vuln > 0) dmg += 3;
+  const absorbed = Math.min(e.block, dmg);
+  e.block -= absorbed; dmg -= absorbed;
+  e.hp -= dmg;
+  return dmg;
+}
+function damagePlayer(amount){
+  if (amount <= 0) return 0;
+  const absorbed = Math.min(G.block, amount);
+  G.block -= absorbed; amount -= absorbed;
+  G.hp -= amount;
+  return amount;
+}
+function applyMemory(card){
+  if (card.mem === "bantu"){
+    const add = card.jasa || 1; G.jasa += add;
+    if (!card.jasa) journal("🤝 "+pick(PEDAGANG)+" mengingat bantuanmu ("+card.name+"). Jasa +"+add+".", "bantu");
+  }
+  if (card.mem === "rugi"){
+    const add = card.utang && card.utang>0 ? card.utang : 1;
+    if (!card.utang) { G.utang += 1; journal("😠 "+pick(PEDAGANG)+" dirugikan oleh "+card.name+". Utang +1, pasar mencatat.", "rugi"); }
+  }
+}
+function playCard(idx){
+  if (G.screen !== "combat" || !G.enemy) return false;
+  const id = G.hand[idx]; if (!id) return false;
+  const card = CARD_BY_ID[id];
+  if (card.cost > G.energy) { clog("🔋 Energi tidak cukup untuk "+card.name+"."); return false; }
+  G.energy -= card.cost;
+  G.hand.splice(idx,1);
+  G.cardsPlayed++;
+  const notes = [];
+  if (card.gold) { const g = Math.max(card.gold, -G.gold); G.gold += g; if (g) notes.push((g>0?"+":"")+g+" koin"); }
+  if (card.utang) { G.utang = Math.max(0, G.utang + card.utang); notes.push("utang "+(card.utang>0?"+":"")+card.utang); }
+  if (card.jasa) { G.jasa += card.jasa; notes.push("jasa +"+card.jasa); }
+  if (card.heal) { const h = Math.min(card.heal, G.maxhp-G.hp); G.hp += h; if (h) notes.push("pulih "+h+" HP"); }
+  if (card.block) { G.block += card.block; notes.push("bertahan +"+card.block); }
+  if (card.weak) { G.weak += card.weak; notes.push("musuh Lemah"); }
+  if (card.vuln) { G.vuln += card.vuln; notes.push("musuh Rentan"); }
+  if (card.nrg) { G.energy += card.nrg; notes.push("energi +"+card.nrg); }
+  if (card.dmg){
+    let dmg = card.dmg;
+    if (card.bonusJasa && G.jasa >= 3) dmg += card.bonusJasa;
+    if (card.finisher && G.enemy.hp < G.enemy.maxhp/2) dmg += card.finisher;
+    const hits = card.hits || 1; let total = 0;
+    for (let h=0;h<hits;h++) total += damageEnemy(dmg);
+    notes.push("serang "+total);
+    flashEnemy();
+  }
+  if (card.self) { G.hp -= card.self; notes.push("kamu kena "+card.self); }
+  if (card.draw) { drawCards(card.draw); notes.push("ambil "+card.draw+" kartu"); }
+  applyMemory(card);
+  if (!card.exhaust) G.discard.push(id);
+  clog(card.icon+" "+card.name+(notes.length?": "+notes.join(", ")+"." : "."));
+  sfx(card.type === "serang" ? 220 : card.type === "bertahan" ? 330 : 440);
+  if (G.enemy.hp <= 0) { winCombat(); return true; }
+  if (G.hp <= 0) { loseRun(); return true; }
+  render();
+  return true;
+}
+function endTurn(){
+  if (G.screen !== "combat" || !G.enemy) return false;
+  const e = G.enemy;
+  const it = intentOf();
+  e.moveIdx++;
+  if (it.kind === "serang"){ const d = damagePlayer(it.val); clog("💢 "+e.name+" menyerang, kamu kena "+d+" kerusakan."); sfx(140); }
+  else if (it.kind === "bertahan"){ e.block += it.val; clog("🛡️ "+e.name+" bertahan +"+it.val+"."); }
+  else if (it.kind === "tagih"){
+    const d = damagePlayer(it.val);
+    if (G.utang > 0) G.utang--;
+    clog("🧾 "+e.name+" menagih! Kena "+d+" kerusakan, utang berkurang 1.");
+    journal("🧾 Tagihan dibayar dengan darah di gang pasar. Sisa utang "+G.utang+".", "rugi");
+    sfx(160);
+  }
+  else if (it.kind === "curi"){ const c = Math.min(it.val, G.gold); G.gold -= c; clog("🪙 "+e.name+" mencuri "+c+" koin!"); }
+  else if (it.kind === "bunga"){ G.utang += it.val; clog("📈 Bunga berjalan: utang +"+it.val+" (sekarang "+G.utang+").");
+    journal("📈 Bunga utang bertambah. Total utang "+G.utang+".", "rugi"); }
+  else if (it.kind === "kuat"){ e.atkBonus += it.val; clog("💪 "+e.name+" menguat, serangan berikutnya +"+it.val+"."); }
+  if (G.hp <= 0) { loseRun(); return true; }
+  // giliran baru
+  G.discard = G.discard.concat(G.hand); G.hand = [];
+  G.block = 0; G.turn++;
+  if (G.weak > 0) G.weak--;
+  if (G.vuln > 0) G.vuln--;
+  G.energy = G.maxEnergy;
+  drawCards(5);
+  render();
+  return true;
+}
+function winCombat(){
+  const e = G.enemy;
+  G.kills++;
+  let goldGain = e.gold + ri(8);
+  if (hasRelic("koinrelic")) goldGain += 5;
+  G.gold += goldGain;
+  if (hasRelic("jimat")) G.hp = Math.min(G.maxhp, G.hp+3);
+  if (hasRelic("timbanganrelic")) G.jasa += 1;
+  journal("🏆 "+e.name+" tumbang di ruangan "+(G.roomsDone+1)+". Dapat "+goldGain+" koin.", null);
+  const wasBoss = e.kind === "bos";
+  const wasElite = e.kind === "elite";
+  G.enemy = null; G.hand = []; G.discard = []; G.drawPile = [];
+  finishRoom();
+  if (wasBoss) { winRun(); return; }
+  G.reward = { gold: goldGain, choices: rewardChoices(3), relic: wasElite ? gainRelic() : null };
+  G.screen = "reward";
+  sfx(660);
+  render();
+}
+function finishRoom(){
+  if (G.pos >= 0) G.map[G.pos].done = true;
+  G.roomsDone++;
+}
+function loseRun(){
+  G.over = true; G.won = false; G.screen = "end";
+  journal("🕯️ Lentera padam di ruangan "+(G.roomsDone+1)+". Pasar tetap mengingatmu: jasa "+G.jasa+", utang "+G.utang+".", null);
+  render();
+}
+function winRun(){
+  G.over = true; G.won = true; G.screen = "end";
+  journal("🌟 Tengkulak Terakhir tumbang! Pasar bebas. Jasa "+G.jasa+", utang tersisa "+G.utang+".", "bantu");
+  sfx(880);
+  render();
+}
+function rankTitle(){
+  const net = G.jasa - G.utang;
+  if (!G.won) return "Pengembara yang Diingat Pasar";
+  if (net >= 8) return "Pedagang Terpercaya Pasar Malam";
+  if (net >= 3) return "Sahabat Para Pedagang";
+  if (net >= -2) return "Penjelajah Gang Pasar";
+  return "Pemenang yang Masih Ditagih";
+}
+/* ---------------- ruangan non-tempur ---------------- */
+function enterNode(id){
+  if (availableNodes().indexOf(id) < 0) return false;
+  G.pos = id;
+  const node = G.map[id];
+  if (node.type === "lawan" || node.type === "elite" || node.type === "bos"){
+    startCombat(node.type); render(); return true;
+  }
+  if (node.type === "toko"){
+    const ids = rewardChoices(4);
+    G.shop = { items: ids.map(function(cid){ return {id:cid, price:cardPrice(CARD_BY_ID[cid]), sold:false}; }),
+               healPrice: priceFor(14), healSold:false };
+    G.screen = "toko"; render(); return true;
+  }
+  if (node.type === "istirahat"){ G.screen = "istirahat"; render(); return true; }
+  if (node.type === "kejadian"){
+    const ev = pick(EVENTS);
+    G.event = { title:ev.title, icon:ev.icon, text:ev.text.replace("{p}", pick(PEDAGANG)), a:ev.a, b:ev.b };
+    G.screen = "kejadian"; render(); return true;
+  }
+  return false;
+}
+function applyFx(fx, label){
+  const notes = [];
+  if (fx.gold){ const g = Math.max(fx.gold, -G.gold); G.gold += g; notes.push((g>0?"+":"")+g+" koin"); }
+  if (fx.heal){ const h = Math.min(fx.heal, G.maxhp-G.hp); G.hp += h; notes.push("pulih "+h+" HP"); }
+  if (fx.jasa){ G.jasa += fx.jasa; notes.push("jasa +"+fx.jasa); }
+  if (fx.utang){ G.utang = Math.max(0, G.utang+fx.utang); notes.push("utang "+(fx.utang>0?"+":"")+fx.utang); }
+  if (fx.card){ const c = rewardChoices(1)[0]; if (c){ G.deck.push(c); notes.push("kartu baru: "+CARD_BY_ID[c].name); } }
+  journal((fx.mem==="bantu"?"🤝 ":fx.mem==="rugi"?"😠 ":"📖 ")+label+(notes.length?" — "+notes.join(", ")+".":""), fx.mem||null);
+  return notes;
+}
+function leaveToMap(){ G.screen = "map"; render(); }
+
+/* ---------------- tampilan ---------------- */
+const $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function toast(msg){
+  const t = $("toast"); if (!t) return;
+  t.textContent = msg; t.style.opacity = 1;
+  setTimeout(function(){ t.style.opacity = 0; }, 1900);
+}
+let audioCtx = null;
+function sfx(freq){
+  if (!G || G.muted || typeof window === "undefined" || !window.AudioContext) return;
+  try {
+    audioCtx = audioCtx || new window.AudioContext();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "triangle"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.2);
+  } catch(e) {}
+}
+function flashEnemy(){
+  const f = $("enemy-face"); if (!f) return;
+  f.classList.add("hit"); setTimeout(function(){ f.classList.remove("hit"); }, 190);
+}
+function renderHUD(){
+  const hud = $("hud"); if (!hud || !G) return;
+  const relics = G.relics.map(function(id){
+    const r = RELICS.filter(x=>x.id===id)[0];
+    return '<div class="relic" title="'+esc(r.name+": "+r.text)+'">'+r.icon+'</div>';
+  }).join("");
+  const empty = Math.max(0, 4 - G.relics.length);
+  let emptyHtml = ""; for (let i=0;i<empty;i++) emptyHtml += '<div class="relic empty">·</div>';
+  hud.innerHTML =
+    '<div class="brand">🏮 Kartu Lentera</div>' +
+    '<div id="hpwrap"><div id="hpbar"><div id="hpfill" style="width:'+clamp(G.hp/G.maxhp*100,0,100)+'%"></div></div>' +
+    '<div id="hptxt">❤️ '+Math.max(0,G.hp)+' / '+G.maxhp+'</div></div>' +
+    '<div class="stat">🪙 '+G.gold+' koin</div>' +
+    '<div class="stat good">🤝 Jasa '+G.jasa+'</div>' +
+    '<div class="stat bad">🧾 Utang '+G.utang+'</div>' +
+    '<div class="stat">🗺️ Ruangan '+Math.min(G.roomsDone+1,12)+' / 12</div>' +
+    '<div class="stat">🃏 Deck '+G.deck.length+'</div>' +
+    '<div id="relics">'+relics+emptyHtml+'</div>';
+}
+function journalHtml(){
+  const items = G.journal.slice(-7).map(function(j){
+    return '<div class="jentry '+(j.mem||"")+'">'+esc(j.text)+'</div>';
+  }).join("");
+  const net = G.jasa - G.utang;
+  const mood = net >= 3 ? "Pasar menyukaimu: harga toko turun." :
+               net <= -3 ? "Pasar menagihmu: harga toko naik, penagih berani." :
+               "Pasar masih menimbang-nimbang namamu.";
+  return '<div id="journal"><h3>📖 Jurnal Pasar</h3>' +
+    '<div class="sub">Siapa mengingat apa — tertulis semua, tidak bisa dihapus.</div>' +
+    '<div id="jlist">'+items+'</div>' +
+    '<div class="foot">'+G.journal.length+' catatan · Jasa '+G.jasa+' · Utang '+G.utang+'<br>'+mood+'</div></div>';
+}
+function cardHtml(id, opts){
+  opts = opts || {};
+  const c = CARD_BY_ID[id];
+  const gem = c.rar==="epik" ? "💎" : c.rar==="langka" ? "🔷" : "⚪";
+  const mem = c.mem==="bantu" ? '<div class="mem bantu">🤝 diingat baik</div>' :
+              c.mem==="rugi" ? '<div class="mem rugi">🧾 menambah utang</div>' : "";
+  const dis = opts.disabled ? " disabled" : "";
+  const click = opts.onclick ? ' onclick="'+opts.onclick+'"' : "";
+  const key = opts.key ? '<div class="key">['+opts.key+']</div>' : "";
+  return '<div class="card '+c.type+dis+'"'+click+' title="'+esc(c.name)+'">' +
+    '<div class="cost">'+c.cost+'</div><div class="gem">'+gem+'</div>' +
+    '<div class="icon">'+c.icon+'</div><div class="name">'+esc(c.name)+'</div>' +
+    '<div class="type">'+c.type+' · '+c.rar+'</div>' +
+    '<div class="text">'+esc(c.text)+'</div>'+mem+key+'</div>';
+}
+function render(){
+  if (!G) return;
+  renderHUD();
+  const s = $("screen"); if (!s) return;
+  if (G.screen === "title") s.innerHTML = titleHtml();
+  else if (G.screen === "map") s.innerHTML = mapHtml();
+  else if (G.screen === "combat") s.innerHTML = combatHtml();
+  else if (G.screen === "reward") s.innerHTML = rewardHtml();
+  else if (G.screen === "toko") s.innerHTML = shopHtml();
+  else if (G.screen === "istirahat") s.innerHTML = restHtml();
+  else if (G.screen === "kejadian") s.innerHTML = eventHtml();
+  else if (G.screen === "end") s.innerHTML = endHtml();
+}
+function titleHtml(){
+  return '<div id="title">' +
+    '<div class="lanterns">🏮🏮🏮🏮🏮</div>' +
+    '<h1>KARTU LENTERA</h1><h2>Pasar yang Diingat</h2>' +
+    '<div class="premise">Setiap kartu yang kamu mainkan <b>diingat pasar</b> — pedagang yang kamu bantu akan membalas, ' +
+    'yang kamu rugikan akan menagih. Susun deck-mu, pilih rute di peta 12 ruangan, dan tumbangkan ' +
+    '<b>Tengkulak Terakhir</b> sebelum lentera pasar padam.</div>' +
+    '<div class="counts"><span>🃏 36 kartu</span><span>🗺️ 12 ruangan bercabang</span><span>📖 Jurnal Pasar</span>' +
+    '<span>🎁 8 relik</span><span>👹 6 musuh + 1 bos</span><span>🧾 Utang &amp; jasa</span></div>' +
+    '<button class="bigbtn" onclick="startRun()">🏮 MASUK PASAR</button>' +
+    '<div class="how">Klik kartu atau tekan 1–5 untuk bermain · E / Spasi akhiri giliran · M suara · Niat musuh selalu kelihatan di atas kepalanya</div>' +
+    '</div>';
+}
+function startRun(){ G.screen = "map"; sfx(520); render(); }
+function combatHtml(){
+  const e = G.enemy, it = intentOf();
+  const badges = [];
+  if (e.block > 0) badges.push('<span class="badge">🛡️ Bertahan '+e.block+'</span>');
+  if (G.weak > 0) badges.push('<span class="badge">😖 Lemah '+G.weak+' giliran (−3 serangan)</span>');
+  if (G.vuln > 0) badges.push('<span class="badge">🎯 Rentan '+G.vuln+' giliran (+3 kerusakan)</span>');
+  if (e.atkBonus > 0) badges.push('<span class="badge">💪 Serangan +'+e.atkBonus+'</span>');
+  const hand = G.hand.map(function(id,i){
+    return cardHtml(id, {key:i+1, disabled: CARD_BY_ID[id].cost > G.energy, onclick:"playCard("+i+")"});
+  }).join("");
+  const log = G.log.map(function(l){ return "<div>"+esc(l)+"</div>"; }).join("");
+  return '<div id="combat"><div id="arena">' +
+    '<div id="enemy-zone"><div id="combat-log">'+log+'</div>' +
+    '<div id="intent">'+esc(it.label)+' <small>niat berikutnya</small></div>' +
+    '<div id="stall"><div id="enemy-face">'+e.face+'</div><div id="enemy-name">'+esc(e.name)+'</div></div>' +
+    '<div id="enemy-hp"><div class="bar"><div class="fill" style="width:'+clamp(e.hp/e.maxhp*100,0,100)+'%"></div></div>' +
+    '<div class="txt">❤️ '+Math.max(0,e.hp)+' / '+e.maxhp+'</div></div>' +
+    '<div id="enemy-badges">'+badges.join("")+'</div></div>' +
+    '<div id="player-row">' +
+      (G.block>0 ? '<div id="blockbadge" class="badge">🛡️ Bertahanmu '+G.block+'</div>' : "") +
+      '<div id="energy"><div class="num">'+G.energy+'/'+G.maxEnergy+'</div><div class="lbl">ENERGI</div></div>' +
+      '<div class="pile"><button onclick="showDeck()"><div class="stack">🃏</div><div class="cnt">Deck '+G.drawPile.length+'</div></button></div>' +
+      '<div id="hand">'+hand+'</div>' +
+      '<div class="pile"><div class="stack">🗑️</div><div class="cnt">Buang '+G.discard.length+'</div></div>' +
+      '<button id="endturn" onclick="endTurn()">AKHIRI<br>GILIRAN '+G.turn+' ⏭️</button>' +
+    '</div></div>' + journalHtml() + '</div>';
+}
+function nodePos(n){
+  const x = 78 + n.col * 154;
+  const ys = {1:[234], 2:[140,328], 3:[92,234,376]};
+  return {x:x, y:ys[n.count][n.row]};
+}
+function mapHtml(){
+  const avail = availableNodes();
+  let lines = "";
+  G.map.forEach(function(n){
+    const a = nodePos(n);
+    n.next.forEach(function(tid){
+      const b = nodePos(G.map[tid]);
+      const hot = (G.pos === n.id) || (G.pos < 0 && n.col === 0);
+      lines += '<line x1="'+a.x+'" y1="'+a.y+'" x2="'+b.x+'" y2="'+b.y+'" stroke="'+(hot?"#ffd97a":"rgba(255,255,255,.28)")+'" stroke-width="'+(hot?4:2.5)+'" stroke-dasharray="7 6"/>';
+    });
+  });
+  const nodes = G.map.map(function(n){
+    const p = nodePos(n), info = NODE_INFO[n.type];
+    const cls = "node" + (n.type==="bos"?" boss":"") + (avail.indexOf(n.id)>=0?" avail":"") +
+                (n.done?" done":"") + (G.pos===n.id && !n.done?" here":"");
+    const click = avail.indexOf(n.id)>=0 ? ' onclick="enterNode('+n.id+')"' : "";
+    return '<button class="'+cls+'" style="left:'+p.x+'px;top:'+p.y+'px"'+click+' title="'+info.label+'">'+info.icon+'<small>'+info.label+'</small></button>';
+  }).join("");
+  const hint = G.pos < 0 ? "Pilih gerbang masukmu. Pasar tutup setelah 12 ruangan — rute menentukan nasib." :
+    "Pilih ruangan berikutnya yang menyala. Ruangan "+(G.roomsDone+1)+" dari 12 — lentera mulai meredup di ujung gang.";
+  return '<div id="mapwrap"><div id="maparea"><h2>🗺️ Peta Pasar Malam</h2><div class="hint">'+hint+'</div>' +
+    '<div id="map"><svg width="920" height="468">'+lines+'</svg>'+nodes+'</div></div>' + journalHtml() + '</div>';
+}
+function rewardHtml(){
+  const r = G.reward;
+  const cards = r.choices.map(function(id){
+    return cardHtml(id, {onclick:"takeReward('"+id+"')"});
+  }).join("");
+  return '<div class="panelwrap"><div class="panel"><h2>🏆 Gang Pasar Bersih!</h2>' +
+    '<p>Musuh tumbang. Kamu dapat <b>🪙 '+r.gold+' koin</b>' +
+    (r.relic ? ' dan relik <b>'+r.relic.icon+' '+esc(r.relic.name)+'</b> ('+esc(r.relic.text)+')' : '') +
+    '.<br>Pilih <b>1 kartu</b> untuk deck-mu — pasar mencatat pilihanmu juga.</p>' +
+    '<div class="choices" style="align-items:flex-start">'+cards+'</div>' +
+    '<button class="bigbtn" onclick="skipReward()">Lewati kartu</button></div>' + journalHtml() + '</div>';
+}
+function takeReward(id){
+  G.deck.push(id);
+  journal("🃏 Kartu baru masuk deck: "+CARD_BY_ID[id].name+". Deck sekarang "+G.deck.length+" kartu.", null);
+  toast("🃏 "+CARD_BY_ID[id].name+" masuk deck!");
+  G.reward = null; leaveToMap();
+}
+function skipReward(){ G.reward = null; leaveToMap(); }
+function shopHtml(){
+  const s = G.shop;
+  const items = s.items.map(function(it,i){
+    const c = CARD_BY_ID[it.id];
+    const base = c.rar==="epik"?85:c.rar==="langka"?55:32;
+    const price = it.price !== base ? '<s>'+base+'</s> '+it.price : it.price;
+    return '<div class="shopitem'+(it.sold?" sold":"")+'">' +
+      cardHtml(it.id, {onclick:"buyCard("+i+")"}) +
+      '<div class="price">🪙 '+price+' koin</div></div>';
+  }).join("");
+  const mood = G.jasa > G.utang ? "“Untuk pelanggan baik sepertimu, harga spesial.”" :
+               G.utang > G.jasa ? "“Utangmu masih tercatat di buku kami, ya…” harga naik." :
+               "“Silakan lihat-lihat, semua harga pas.”";
+  return '<div class="panelwrap"><div class="panel"><h2>🏪 Lapak ' + esc(pickShopName()) + '</h2>' +
+    '<p>'+mood+' Koinmu: <b>🪙 '+G.gold+'</b> · Jasa '+G.jasa+' · Utang '+G.utang+' (harga mengikuti ingatan pasar)</p>' +
+    '<div class="shoprow">'+items+'</div>' +
+    '<div class="choices">' +
+      '<button class="choice'+(s.healSold?" sold":"")+'" onclick="buyHeal()"><span class="big">🍲</span><b>Soto Hangat</b><br>Pulih 16 HP<br><b>🪙 '+s.healPrice+' koin</b></button>' +
+      '<button class="choice" onclick="leaveShop()"><span class="big">🚶</span><b>Tinggalkan Lapak</b><br>Lanjut ke ruangan berikutnya</button>' +
+    '</div></div>' + journalHtml() + '</div>';
+}
+let shopNameCache = null;
+function pickShopName(){ if (!shopNameCache) shopNameCache = pick(PEDAGANG); return shopNameCache; }
+function buyCard(i){
+  const it = G.shop.items[i];
+  if (it.sold) return;
+  if (G.gold < it.price){ toast("🪙 Koin tidak cukup!"); return; }
+  G.gold -= it.price; it.sold = true; G.deck.push(it.id);
+  journal("🏪 Membeli "+CARD_BY_ID[it.id].name+" seharga "+it.price+" koin di lapak pasar.", null);
+  toast("🃏 "+CARD_BY_ID[it.id].name+" dibeli!");
+  sfx(560); render();
+}
+function buyHeal(){
+  const s = G.shop;
+  if (s.healSold) return;
+  if (G.gold < s.healPrice){ toast("🪙 Koin tidak cukup!"); return; }
+  G.gold -= s.healPrice; s.healSold = true;
+  G.hp = Math.min(G.maxhp, G.hp+16);
+  toast("🍲 Pulih 16 HP"); sfx(500); render();
+}
+function leaveShop(){ shopNameCache = null; finishRoom(); leaveToMap(); }
+function restHtml(){
+  const healAmt = Math.round(G.maxhp*0.3);
+  return '<div class="panelwrap"><div class="panel"><h2>🛌 Warung Kopi Tengah Pasar</h2>' +
+    '<p>Lentera bergoyang pelan. '+esc(pick(PEDAGANG))+' menyodorkan bangku kosong. ' +
+    'Pasar memberi satu kesempatan bernapas sebelum gang berikutnya.</p>' +
+    '<div class="choices">' +
+      '<button class="choice" onclick="restHeal()"><span class="big">☕</span><b>Istirahat</b><br>Pulih '+healAmt+' HP (30%)<br>HP sekarang '+G.hp+'/'+G.maxhp+'</button>' +
+      '<button class="choice" onclick="restRelic()"><span class="big">🎁</span><b>Minta Berkah Pasar</b><br>Dapat 1 relik acak dari 8 relik lentera</button>' +
+    '</div></div>' + journalHtml() + '</div>';
+}
+function restHeal(){
+  const h = Math.min(Math.round(G.maxhp*0.3), G.maxhp-G.hp);
+  G.hp += h; journal("☕ Beristirahat di warung kopi, pulih "+h+" HP.", "bantu");
+  toast("☕ Pulih "+h+" HP"); finishRoom(); leaveToMap();
+}
+function restRelic(){
+  const r = gainRelic();
+  toast(r ? "🎁 Relik: "+r.name : "🎁 Semua relik sudah terkumpul");
+  if (!r) G.gold += 20;
+  finishRoom(); leaveToMap();
+}
+function eventHtml(){
+  const ev = G.event;
+  return '<div class="panelwrap"><div class="panel"><h2>'+ev.icon+' '+esc(ev.title)+'</h2>' +
+    '<p>'+esc(ev.text)+'</p>' +
+    '<div class="choices">' +
+      '<button class="choice" onclick="chooseEvent(\'a\')"><b>'+esc(ev.a.label)+'</b><br>'+esc(ev.a.desc)+'</button>' +
+      '<button class="choice" onclick="chooseEvent(\'b\')"><b>'+esc(ev.b.label)+'</b><br>'+esc(ev.b.desc)+'</button>' +
+    '</div></div>' + journalHtml() + '</div>';
+}
+function chooseEvent(which){
+  const ev = G.event, opt = ev[which];
+  applyFx(opt.fx, ev.title+": "+opt.label);
+  toast(opt.label+" — tercatat di Jurnal Pasar");
+  G.event = null; finishRoom();
+  if (G.hp <= 0){ loseRun(); return; }
+  leaveToMap();
+}
+function endHtml(){
+  const net = G.jasa - G.utang;
+  return '<div class="panelwrap"><div class="panel">' +
+    '<div style="font-size:64px">'+(G.won?"🌟🏮🌟":"🕯️")+'</div>' +
+    '<h2>'+(G.won?"Pasar Bebas, Lentera Menyala!":"Lentera Padam di Gang Pasar")+'</h2>' +
+    '<p>'+(G.won
+      ? "Tengkulak Terakhir tumbang dan buku utang pasar terbakar jadi abu. Para pedagang menyalakan lentera untukmu."
+      : "Kamu tumbang di ruangan "+(G.roomsDone+1)+", tapi pasar tidak melupakan namamu.") +
+    '<br>Gelar akhir: <b>'+rankTitle()+'</b></p>' +
+    '<div class="stats">' +
+      '<div><b>'+G.roomsDone+'/12</b>ruangan selesai</div>' +
+      '<div><b>'+G.kills+'</b>musuh tumbang</div>' +
+      '<div><b>'+G.cardsPlayed+'</b>kartu dimainkan</div>' +
+      '<div><b>'+G.deck.length+'</b>kartu di deck</div>' +
+      '<div><b>🤝 '+G.jasa+' / 🧾 '+G.utang+'</b>jasa / utang (selisih '+(net>=0?"+":"")+net+')</div>' +
+      '<div><b>'+G.journal.length+'</b>catatan Jurnal Pasar</div>' +
+    '</div>' +
+    '<button class="bigbtn" onclick="restart()">🏮 MASUK PASAR LAGI</button>' +
+    '</div>' + journalHtml() + '</div>';
+}
+function restart(){ const seed = Date.now() % 2147483647; newGame(seed); G.screen = "map"; render(); }
+function showDeck(){
+  const all = G.deck.slice().sort();
+  const grid = all.map(function(id){ return cardHtml(id); }).join("");
+  const modal = document.createElement("div");
+  modal.id = "deckmodal";
+  modal.innerHTML = '<h2>🃏 Deck Kamu — '+all.length+' kartu</h2><div id="deckgrid">'+grid+'</div>' +
+    '<button class="bigbtn" onclick="document.getElementById(\'deckmodal\').remove()">Tutup</button>';
+  document.body.appendChild(modal);
+}
+
+/* ---------------- mode screenshot (deterministik) ---------------- */
+function setupShot(mode){
+  newGame(20261212);
+  if (mode === "start"){ G.screen = "title"; }
+  else if (mode === "play"){
+    G.roomsDone = 4; G.pos = G.map.filter(n=>n.col===2)[1].id;
+    G.hp = 47; G.gold = 58; G.jasa = 4; G.utang = 3;
+    G.deck = STARTER.concat(["bertubi","tameng","gosip","kopi","fajar"]);
+    G.relics = ["minyakrelic","koinrelic"];
+    journal("🤝 Bu Sari penjual jamu mengingat bantuanmu (Sapa Pedagang). Jasa +1.", "bantu");
+    journal("😠 Pak Dullah tukang sate dirugikan oleh Tawar Keras. Utang +1, pasar mencatat.", "rugi");
+    journal("🏆 Pencopet Pasar tumbang di ruangan 2. Dapat 19 koin.", null);
+    journal("🤝 Nenek Ijah penjual bunga mengingat bantuanmu (Traktir Kopi). Jasa +2.", "bantu");
+    journal("🏪 Membeli Pukulan Bertubi seharga 44 koin di lapak pasar.", null);
+    startCombat("lawan");
+    G.enemy = {id:"penagih", name:"Penagih Utang", face:"🦉", hp:21, maxhp:34, block:0, atkBonus:0,
+      moveIdx:1, moves:ENEMIES[1].moves, gold:18, kind:"lawan"};
+    G.hand = ["bertubi","tameng","gosip","kopi","fajar"];
+    G.drawPile = ["pukulan","anyaman","sate","pukulan","anyaman","sapa","tawar"];
+    G.discard = ["pukulan","anyaman","sate"];
+    G.energy = 2; G.block = 5; G.turn = 3; G.weak = 0; G.vuln = 1;
+    G.log = ["👊 Pukulan Bertubi: serang 13.", "🤫 Gosip Pasar: musuh Lemah, Rentan.", "🧾 Utangmu 3 — penagih makin berani."];
+    G.screen = "combat";
+  }
+  else if (mode === "dialogue"){
+    G.roomsDone = 4; G.hp = 47; G.gold = 58; G.jasa = 4; G.utang = 3;
+    G.deck = STARTER.concat(["bertubi","tameng","gosip","kopi","fajar"]);
+    G.relics = ["minyakrelic","koinrelic"];
+    const done = G.map.filter(n=>n.col<2); done.forEach(n=>n.done=true);
+    G.pos = G.map.filter(n=>n.col===1)[0].id; G.map[G.pos].done = true;
+    journal("🤝 Bu Sari penjual jamu mengingat bantuanmu (Sapa Pedagang). Jasa +1.", "bantu");
+    journal("😠 Pak Dullah tukang sate dirugikan oleh Tawar Keras. Utang +1, pasar mencatat.", "rugi");
+    journal("🏆 Penagih Utang tumbang di ruangan 5. Dapat 24 koin.", null);
+    journal("☕ Beristirahat di warung kopi, pulih 13 HP.", "bantu");
+    G.screen = "map";
+  }
+  else if (mode === "win"){
+    G.won = true; G.over = true; G.roomsDone = 12; G.kills = 8; G.cardsPlayed = 47;
+    G.hp = 23; G.gold = 96; G.jasa = 11; G.utang = 2;
+    G.deck = STARTER.concat(["bertubi","tameng","gosip","kopi","fajar","terakhir","kunci","sedekah"]);
+    G.relics = ["minyakrelic","koinrelic","jimat","gantung"];
+    journal("🤝 Bu Sari penjual jamu mengingat bantuanmu. Jasa +1.", "bantu");
+    journal("🏆 Preman Gang (Elite) tumbang di ruangan 8. Dapat 41 koin.", null);
+    journal("🎁 Relik didapat: Lentera Gantung — semua serangan +1 kerusakan.", "bantu");
+    journal("🌟 Tengkulak Terakhir tumbang! Pasar bebas. Jasa 11, utang tersisa 2.", "bantu");
+    G.screen = "end";
+  }
+  render();
+}
+/* ---------------- input & mulai ---------------- */
+function onKey(ev){
+  if (!G) return;
+  const k = ev.key.toLowerCase();
+  if (k === "m"){ G.muted = !G.muted; toast(G.muted ? "🔇 Suara mati" : "🔊 Suara nyala"); return; }
+  if (G.screen === "title" && (k === "enter" || k === " ")){ startRun(); return; }
+  if (G.screen !== "combat") return;
+  if (k >= "1" && k <= "9"){ const i = Number(k)-1; if (i < G.hand.length) playCard(i); }
+  else if (k === "e" || k === " "){ ev.preventDefault(); endTurn(); }
+}
+function init(){
+  const params = new URLSearchParams(window.location.search);
+  const seed = params.get("seed");
+  newGame(seed ? Number(seed) : 20261212);
+  const shot = params.get("shot");
+  if (shot) setupShot(shot); else render();
+  document.addEventListener("keydown", onKey);
+}
+if (typeof document !== "undefined" && document.getElementById && document.getElementById("screen")){
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+}
+if (typeof module !== "undefined" && module.exports){
+  module.exports = {CARDS, ENEMIES, BOSS, RELICS, EVENTS, STARTER, newGame, makeMap, availableNodes,
+    startCombat, playCard, endTurn, intentOf, drawCards, priceFor, cardPrice, rewardChoices,
+    enterNode, applyFx, rankTitle, getG: function(){ return G; }, setSeed: function(s){ rng = mulberry32(s); }};
+}
+</script>
+</body>
+</html>
